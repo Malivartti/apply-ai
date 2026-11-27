@@ -93,8 +93,11 @@ export function applicationFields(form) {
             }
             return firstInvalid;
         },
-        renderReview(entries, stale) {
-            for (const field of elements) renderReview(field, entries?.[field.dataset.field], stale, labels);
+        renderReview(entries, changedFields) {
+            for (const field of elements) {
+                const name = field.dataset.field;
+                renderReview(field, entries?.[name], changedFields.has(name), labels);
+            }
         },
     };
 }

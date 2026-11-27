@@ -34,6 +34,7 @@ def call_state(call):
         "stale": stale,
         "can_proceed": used >= REVIEW_LIMIT or (approved and not stale),
         "review": review,
+        "reviewed_fields": call.application_fields if review else None,
         "error": call.error,
     }
 

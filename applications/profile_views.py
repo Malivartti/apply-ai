@@ -46,6 +46,8 @@ def submission_values(body):
     ids = payload["selected_profile_ids"]
     if not isinstance(ids, list) or any(type(value) is not int or value not in PROFILE_IDS for value in ids):
         raise ValidationError({"selected_profile_ids": ["Переданы неизвестные номера направлений."]})
+    if not ids:
+        raise ValidationError({"__all__": ["Выберите хотя бы одно направление."]})
     if len(set(ids)) != len(ids):
         raise ValidationError({"selected_profile_ids": ["Номера направлений должны быть уникальными."]})
 

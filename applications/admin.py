@@ -34,7 +34,7 @@ class ApplicationAdmin(ViewOnlyAdmin):
 @admin.register(ReviewCall)
 class ReviewCallAdmin(ViewOnlyAdmin):
     list_display = (
-        "id", "application", "stage", "status", "provider", "model", "started_at", "cost_usd",
+        "id", "application", "stage", "status", "provider", "model", "started_at", "cache_read_tokens", "cost_usd",
     )
     list_display_links = ("id",)
     list_select_related = ("application",)
@@ -43,7 +43,7 @@ class ReviewCallAdmin(ViewOnlyAdmin):
     ordering = ("-started_at",)
     fields = (
         "id", "application", "stage", "status", "provider", "model", "operation_key",
-        "started_at", "finished_at", "input_tokens", "output_tokens", "cost_usd",
+        "started_at", "finished_at", "input_tokens", "output_tokens", "cache_read_tokens", "cost_usd",
         "application_fields", "request", "response", "error",
     )
 

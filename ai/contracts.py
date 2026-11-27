@@ -24,3 +24,19 @@ class ChatClient(Protocol):
     def complete(
         self, messages: Sequence[Message], *, response_format: dict | None = None
     ) -> ChatReply: ...
+
+
+def required_object(properties):
+    return {
+        "type": "object",
+        "properties": properties,
+        "required": list(properties),
+        "additionalProperties": False,
+    }
+
+
+def strict_json_format(name, properties):
+    return {
+        "type": "json_schema",
+        "json_schema": {"name": name, "strict": True, "schema": required_object(properties)},
+    }

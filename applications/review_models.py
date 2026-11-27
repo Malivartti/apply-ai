@@ -24,6 +24,7 @@ class ReviewCall(models.Model):
     finished_at = models.DateTimeField(null=True)
     input_tokens = models.PositiveBigIntegerField(null=True)
     output_tokens = models.PositiveBigIntegerField(null=True)
+    cache_read_tokens = models.PositiveBigIntegerField("Cached input tokens", null=True)
     cost_usd = models.DecimalField(max_digits=24, decimal_places=12, null=True)
 
     class Meta:

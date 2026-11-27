@@ -14,6 +14,16 @@ def response_content(raw: str) -> str:
     return content
 
 
+def token_count(value):
+    return value if type(value) is int and 0 <= value < 2**63 else None
+
+
+def cache_read_tokens(usage):
+    details = usage.get("prompt_tokens_details")
+    read = token_count(details.get("cached_tokens")) if isinstance(details, dict) else None
+    return read if read is not None else token_count(usage.get("cache_read_input_tokens"))
+
+
 def usage_fields(raw):
     try:
         usage = json.loads(raw)["usage"]
@@ -21,10 +31,10 @@ def usage_fields(raw):
         return {}
     if not isinstance(usage, dict):
         return {}
-    values = {}
+    values = {"cache_read_tokens": cache_read_tokens(usage)}
     for source, name in (("prompt_tokens", "input_tokens"), ("completion_tokens", "output_tokens")):
-        count = usage.get(source)
-        if type(count) is int and 0 <= count < 2**63:
+        count = token_count(usage.get(source))
+        if count is not None:
             values[name] = count
     try:
         cost = Decimal(str(usage.get("cost")))

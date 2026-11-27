@@ -16,6 +16,7 @@ const directionsStep = document.getElementById("directions-step");
 const directionsPreview = document.getElementById("directions-preview");
 const matchButton = document.getElementById("match-button");
 const submitButton = document.getElementById("submit-button");
+const selectionHint = document.getElementById("selection-hint");
 const cancelButton = document.getElementById("cancel-button");
 const formError = document.getElementById("form-error");
 const reviewStatus = document.getElementById("review-status");
@@ -31,6 +32,7 @@ let ready = false;
 
 const picker = profilePicker(document.getElementById("profile-picker"), selectedIds => {
     persist({selection: {applicationId: draft.application.id, selectedIds}, pendingSubmission: null});
+    render();
 });
 
 function persist(changes) {
@@ -59,7 +61,7 @@ function reviewMessage({running, completed, stale, exhausted, critical, recommen
     return "Замечаний нет. Можно перейти к выбору направлений.";
 }
 
-function renderReviewStatus(review, stale, exhausted) {
+function renderReviewStatus(review, stale, exhausted, changedFields) {
     const entries = review?.review?.fields;
     const issues = Object.values(entries ?? {}).flatMap(field => field.issues);
     const critical = issues.some(issue => issue.severity === "blocking");
@@ -74,7 +76,7 @@ function renderReviewStatus(review, stale, exhausted) {
     reviewStatus.textContent = reviewMessage({
         running, completed: Boolean(review), stale, exhausted, critical, recommendations,
     });
-    editor.renderReview(entries, stale);
+    editor.renderReview(entries, changedFields);
 }
 
 function renderMatchStatus(currentMatch) {
@@ -97,7 +99,11 @@ function renderAiButton(button, running, disabled) {
 function render() {
     const review = draft.review;
     const match = draft.profile_match;
-    const unchanged = sameFields(editor.read(), draft.application?.fields);
+    const currentFields = editor.read();
+    const unchanged = sameFields(currentFields, draft.application?.fields);
+    const changedFields = new Set(Object.entries(review?.reviewed_fields ?? {})
+        .filter(([name, value]) => currentFields[name]?.trim() !== value.trim())
+        .map(([name]) => name));
     const stale = Boolean(review && (review.stale || !unchanged));
     const exhausted = (review?.used_checks ?? 0) >= reviewLimit;
     const canMatch = Boolean(ready && (exhausted || (review?.can_proceed && !stale)));
@@ -124,10 +130,12 @@ function render() {
     inactiveStep.removeAttribute("aria-current");
     activeStep.setAttribute("aria-current", "step");
     matchButton.querySelector(".ai-button-label").textContent = currentMatch ? "Направления подобраны" : "Подобрать";
-    submitButton.disabled = locked || !canMatch;
+    const hasSelection = picker.selectedIds().length > 0;
+    submitButton.disabled = locked || !canMatch || !hasSelection;
+    selectionHint.hidden = hasSelection;
     submitButton.firstChild.textContent = busy === "submit" ? "Отправляем… " : "Отправить заявку ";
     picker.setAvailable(canMatch, locked);
-    renderReviewStatus(review, stale, exhausted);
+    renderReviewStatus(review, stale, exhausted, changedFields);
     renderMatchStatus(currentMatch);
 }
 

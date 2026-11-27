@@ -1,3 +1,5 @@
+from ai.contracts import required_object, strict_json_format
+
 from .models import APPLICATION_FIELDS
 
 
@@ -5,15 +7,6 @@ ISSUE_SEVERITIES = ("blocking", "advice")
 RELATED_FIELDS = ("", *APPLICATION_FIELDS)
 FIELD_STATUSES = ("ok", "needs_work")
 MAX_ISSUES_PER_FIELD = 5
-
-
-def required_object(properties):
-    return {
-        "type": "object",
-        "properties": properties,
-        "required": list(properties),
-        "additionalProperties": False,
-    }
 
 
 ISSUE_SCHEMA = required_object({
@@ -37,13 +30,6 @@ FIELD_SCHEMA = required_object({
     "issues": {"type": "array", "items": ISSUE_SCHEMA, "maxItems": MAX_ISSUES_PER_FIELD},
 })
 
-REVIEW_RESPONSE_FORMAT = {
-    "type": "json_schema",
-    "json_schema": {
-        "name": "application_review",
-        "strict": True,
-        "schema": required_object({
-            "fields": required_object({name: FIELD_SCHEMA for name in APPLICATION_FIELDS}),
-        }),
-    },
-}
+REVIEW_RESPONSE_FORMAT = strict_json_format("application_review", {
+    "fields": required_object({name: FIELD_SCHEMA for name in APPLICATION_FIELDS}),
+})

@@ -7,6 +7,7 @@ from django.core.exceptions import ImproperlyConfigured
 from django.db import transaction
 
 from ai.configuration import get_chat_client, provider_name, required_setting
+from ai.contracts import strict_json_format
 from ai.responses import response_content
 
 from .llm_operations import OPERATION_HTTP_STATUS, Status, complete_call, expire_running_calls
@@ -27,8 +28,20 @@ def catalog_names(catalog):
     }
 
 
-def parse_profile_ids(content, catalog_ids):
-    ids = json.loads(content)
+def profile_match_format(catalog_ids):
+    return strict_json_format("profile_match", {
+        "profile_ids": {"type": "array", "items": {"type": "integer", "enum": list(catalog_ids)}},
+    })
+
+
+def parse_profile_ids(content, catalog_ids, *, legacy=False):
+    result = json.loads(content)
+    if legacy:
+        ids = result
+    elif isinstance(result, dict) and result.keys() == {"profile_ids"}:
+        ids = result["profile_ids"]
+    else:
+        raise ValueError("В ответе отсутствует список направлений profile_ids.")
     if not isinstance(ids, list) or any(type(value) is not int for value in ids):
         raise ValueError("Ожидался массив номеров направлений.")
     selected = set(ids)
@@ -41,7 +54,9 @@ def match_state(call):
     recommended = None
     if call.status == Status.SUCCESS:
         names = catalog_names(call.request["messages"][1]["content"])
-        recommended = parse_profile_ids(response_content(call.response), names)
+        recommended = parse_profile_ids(
+            response_content(call.response), names, legacy="response_format" not in call.request,
+        )
     return {
         "id": call.pk,
         "status": call.status,
@@ -118,7 +133,11 @@ def run_profile_match(session_key, fields, operation_key):
             model=model,
             provider=provider,
             application_fields=fields,
-            request={"model": model, "messages": match_messages(prompts, fields)},
+            request={
+                "model": model,
+                "messages": match_messages(prompts, fields),
+                "response_format": profile_match_format(catalog_ids),
+            },
         )
 
     complete_call(

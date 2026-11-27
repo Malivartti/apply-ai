@@ -22,7 +22,7 @@ class SubmissionTests(TestCase):
         }
         match_factory = self.enterContext(patch("applications.profile_matching.get_chat_client"))
         self.match_complete = match_factory.return_value.complete
-        self.match_complete.return_value = model_reply("[3, 1]")
+        self.match_complete.return_value = model_reply('{"profile_ids": [3, 1]}')
 
     def post(self, path, values, browser=None, key=None):
         return (browser or self.client).post(
@@ -66,11 +66,24 @@ class SubmissionTests(TestCase):
         self.assertEqual(self.match().json(), matched.json())
         self.assertEqual(self.client.get("/api/draft/").json()["profile_match"], matched.json())
         self.match_complete.assert_called_once()
+        response_format = self.match_complete.call_args.kwargs["response_format"]
+        self.assertTrue(response_format["json_schema"]["strict"])
+        self.assertEqual(response_format["json_schema"]["schema"]["required"], ["profile_ids"])
         self.assertEqual(Application.objects.get().llm_calls.filter(stage="review").count(), 1)
+
+    def test_reads_legacy_match_from_draft(self):
+        self.review(self.fields)
+        self.assertEqual(self.match().status_code, 200)
+        call = Application.objects.get().llm_calls.get(stage="profile_matcher")
+        call.request.pop("response_format")
+        call.response = model_reply("[3,1]").raw_response
+        call.save(update_fields=["request", "response"])
+        match = self.client.get("/api/draft/").json()["profile_match"]
+        self.assertEqual(match["recommended_profile_ids"], [1, 3])
 
     def test_invalid_match_is_logged_and_retry_can_return_empty_list(self):
         self.review(self.fields)
-        self.match_complete.side_effect = [model_reply("[61]"), model_reply("[]")]
+        self.match_complete.side_effect = [model_reply('{"profile_ids": [61]}'), model_reply('{"profile_ids": []}')]
         failed = self.match()
         self.assertEqual(failed.status_code, 502, failed.content)
         call = Application.objects.get().llm_calls.get(stage="profile_matcher")
@@ -78,7 +91,10 @@ class SubmissionTests(TestCase):
         self.assertIsNone(self.client.get("/api/draft/").json()["profile_match"])
         matched = self.match()
         self.assertEqual(matched.json()["recommended_profile_ids"], [])
-        sent = self.post("submit", self.payload(matched, ids=[]))
+        rejected = self.post("submit", self.payload(matched, ids=[]))
+        self.assertEqual(rejected.status_code, 400, rejected.content)
+        self.assertEqual(Application.objects.get().status, Application.Status.DRAFT)
+        sent = self.post("submit", self.payload(matched, ids=[3]))
         self.assertEqual(sent.status_code, 200, sent.content)
 
     def test_after_three_blocking_reviews_changed_text_can_be_matched(self):

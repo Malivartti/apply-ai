@@ -62,7 +62,10 @@
                     {% include "applications/profiles.html" %}
                     <footer class="actions">
                         <button class="button secondary" id="cancel-button" type="button" disabled>Удалить</button>
-                        <button class="button primary" id="submit-button" type="submit" disabled>Отправить заявку <span aria-hidden="true">→</span></button>
+                        <div class="submit-action">
+                            <p class="muted" id="selection-hint">Выберите хотя бы одно направление.</p>
+                            <button class="button primary" id="submit-button" type="submit" aria-describedby="selection-hint" disabled>Отправить заявку <span aria-hidden="true">→</span></button>
+                        </div>
                     </footer>
                 </div>
             </form>
