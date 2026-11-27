@@ -60,14 +60,14 @@
                 <p class="message error" id="form-error" role="alert" hidden></p>
                 <div id="next-step" hidden>
                     {% include "applications/profiles.html" %}
-                    <footer class="actions">
-                        <button class="button secondary" id="cancel-button" type="button" disabled>Удалить</button>
-                        <div class="submit-action">
-                            <p class="muted" id="selection-hint">Выберите хотя бы одно направление.</p>
-                            <button class="button primary" id="submit-button" type="submit" aria-describedby="selection-hint" disabled>Отправить заявку <span aria-hidden="true">→</span></button>
-                        </div>
-                    </footer>
                 </div>
+                <footer class="actions" id="draft-actions" hidden>
+                    <button class="button secondary" id="cancel-button" type="button" disabled>Удалить</button>
+                    <div class="submit-action" id="submit-action" hidden>
+                        <p class="muted" id="selection-hint">Выберите хотя бы одно направление.</p>
+                        <button class="button primary" id="submit-button" type="submit" aria-describedby="selection-hint" disabled>Отправить заявку <span aria-hidden="true">→</span></button>
+                    </div>
+                </footer>
             </form>
 
             <section class="card confirmation" id="confirmation" tabindex="-1" hidden>

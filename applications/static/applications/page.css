@@ -160,6 +160,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
     border-radius: clamp(18px, 1.68vw, 29px);
 }
 .actions { display: flex; align-items: end; justify-content: space-between; gap: 14px; margin-top: clamp(26px, 4.82vw, 83px); }
+#next-step[hidden] + .actions { margin-top: 0; }
 .submit-action { display: grid; justify-items: end; gap: 6px; text-align: right; }
 .submit-action p { font-size: .85rem; }
 .button {

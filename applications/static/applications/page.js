@@ -15,6 +15,8 @@ const descriptionStep = document.getElementById("description-step");
 const directionsStep = document.getElementById("directions-step");
 const directionsPreview = document.getElementById("directions-preview");
 const matchButton = document.getElementById("match-button");
+const draftActions = document.getElementById("draft-actions");
+const submitAction = document.getElementById("submit-action");
 const submitButton = document.getElementById("submit-button");
 const selectionHint = document.getElementById("selection-hint");
 const cancelButton = document.getElementById("cancel-button");
@@ -121,7 +123,9 @@ function render() {
     } else {
         reviewAction.removeAttribute("aria-describedby");
     }
+    draftActions.hidden = !draft.application;
     cancelButton.disabled = locked || !draft.application;
+    submitAction.hidden = !canMatch;
     renderAiButton(matchButton, busy === "match", locked || !canMatch || currentMatch);
     nextStep.hidden = !canMatch;
     directionsPreview.hidden = canMatch;
