@@ -1,0 +1,11 @@
+.venv
+.env
+.git
+*.sqlite3*
+**/__pycache__
+staticfiles
+.DS_Store
+.env.*
+!.env.example
+support/
+.codex/

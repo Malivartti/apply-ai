@@ -1,0 +1,56 @@
+{% load static %}
+<section class="profiles" aria-labelledby="profiles-heading">
+    <header class="profiles-header">
+        <div>
+            <h2 id="profiles-heading">Требуемые направления подготовки</h2>
+            <p class="muted">Выберите направления, которые соответствуют вашему проекту</p>
+            <p id="match-status" class="muted" role="status"></p>
+        </div>
+        {% include "applications/ai_button.html" with button_id="match-button" variant="secondary" label="Подобрать" pending_label="Подбираем…" only %}
+    </header>
+    <div class="profile-picker" id="profile-picker">
+        <label class="profile-search">
+            <img src="{% static 'applications/images/search.svg' %}" alt="">
+            <span class="sr-only">Поиск по направлениям</span>
+            <input type="search" id="profile-search" placeholder="Поиск по факультету или направлению…">
+        </label>
+        <div class="profile-columns">
+            <div class="faculty-list" aria-label="Факультеты">
+                {% for faculty in faculties %}
+                    <button class="faculty" type="button" data-faculty="{{ faculty.code }}"
+                            aria-controls="faculty-{{ forloop.counter }}" aria-expanded="false">
+                        {% if faculty.icon %}
+                            <img class="faculty-icon" src="{% static 'applications/images/' %}{{ faculty.icon }}.svg" alt="">
+                        {% else %}
+                            <span class="faculty-code" aria-hidden="true">{{ faculty.code }}</span>
+                        {% endif %}
+                        <span class="faculty-name">{{ faculty.name }}</span>
+                        <span class="faculty-count" hidden></span>
+                        <span class="faculty-chevron" aria-hidden="true"></span>
+                    </button>
+                {% endfor %}
+            </div>
+            <div class="profile-lists">
+                {% for faculty in faculties %}
+                    <fieldset class="profile-list" id="faculty-{{ forloop.counter }}" data-profiles="{{ faculty.code }}" hidden>
+                        <legend class="sr-only">{{ faculty.name }}</legend>
+                        {% for profile in faculty.profiles %}
+                            <div class="profile-option">
+                                <label class="profile-choice">
+                                    <input type="checkbox" value="{{ profile.id }}">
+                                    <span><span class="profile-code">{{ profile.code }}</span> {{ profile.name }}</span>
+                                </label>
+                                <button type="button" class="profile-description-toggle"
+                                        aria-expanded="false" aria-controls="profile-description-{{ profile.id }}">
+                                    <span class="description-action">Описание</span><span class="sr-only">: {{ profile.name }}</span>
+                                </button>
+                                <p class="profile-description" id="profile-description-{{ profile.id }}" hidden>{{ profile.description }}</p>
+                            </div>
+                        {% endfor %}
+                    </fieldset>
+                {% endfor %}
+                <p id="no-profiles" class="muted" hidden>По этому запросу направлений нет.</p>
+            </div>
+        </div>
+    </div>
+</section>

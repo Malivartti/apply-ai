@@ -1,0 +1,78 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Заявка на проект · Московский Политех</title>
+    <link rel="stylesheet" href="{% static 'applications/page.css' %}">
+    <link rel="stylesheet" href="{% static 'applications/editor.css' %}">
+    <link rel="stylesheet" href="{% static 'applications/profiles.css' %}">
+    <script type="module" src="{% static 'applications/page.js' %}"></script>
+</head>
+<body>
+    <div class="page">
+        {% include "applications/sidebar.html" %}
+        <main>
+            <header class="hero">
+                <img class="hero-art" src="{% static 'applications/images/hero.png' %}" alt="">
+                <div class="hero-copy">
+                    <h1>Подай заявку на <strong>проект</strong></h1>
+                    <p>Опиши идею, а редактор поможет довести формулировки до нужного уровня перед отправкой.</p>
+                </div>
+            </header>
+
+            <form class="card" id="application-form" novalidate
+                  data-draft-url="{% url 'draft' %}"
+                  data-review-url="{% url 'review' %}"
+                  data-match-url="{% url 'profile_matcher' %}"
+                  data-cancel-url="{% url 'cancel_draft' 0 %}"
+                  data-submit-url="{% url 'submit' %}">
+                {% csrf_token %}
+                <noscript><p>Для заполнения и отправки заявки включите JavaScript.</p></noscript>
+                <div class="application-progress">
+                    <ol class="application-steps" aria-label="Этапы заполнения заявки">
+                        <li id="description-step" aria-current="step"><span aria-hidden="true">1</span> Описание проекта</li>
+                        <li id="directions-step"><span aria-hidden="true">2</span> Выбор направлений</li>
+                    </ol>
+                    <p id="directions-preview" class="muted">Выбор направлений откроется после того, как текст пройдёт проверку или будут использованы все три проверки.</p>
+                </div>
+
+                <fieldset class="fields" id="application-fields" disabled>
+                    <legend class="sr-only">Описание проекта</legend>
+                    {% for field in form %}
+                        {% include "applications/field.html" %}
+                    {% endfor %}
+                </fieldset>
+
+                <section class="review-bar" aria-label="Проверка текста">
+                    <div>
+                        <p class="check-count" id="check-count">Проверок использовано: 0 из 3</p>
+                        <p class="muted" id="review-status" role="status"></p>
+                    </div>
+                    <div class="review-action" id="review-action">
+                        {% include "applications/ai_button.html" with button_id="review-button" variant="primary" label="Проверить" pending_label="Проверяем…" only %}
+                        <span class="review-tooltip" id="review-tooltip" role="tooltip" hidden>Измените текст заявки, чтобы проверить её ещё раз.</span>
+                    </div>
+                </section>
+
+                <p class="message error" id="form-error" role="alert" hidden></p>
+                <div id="next-step" hidden>
+                    {% include "applications/profiles.html" %}
+                    <footer class="actions">
+                        <button class="button secondary" id="cancel-button" type="button" disabled>Удалить</button>
+                        <button class="button primary" id="submit-button" type="submit" disabled>Отправить заявку <span aria-hidden="true">→</span></button>
+                    </footer>
+                </div>
+            </form>
+
+            <section class="card confirmation" id="confirmation" tabindex="-1" hidden>
+                <h2>Заявка отправлена</h2>
+                <p id="confirmation-number"></p>
+                <button class="button secondary" id="new-application" type="button">Создать новую заявку</button>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

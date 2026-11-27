@@ -1,0 +1,31 @@
+{% load static %}
+<aside class="sidebar" aria-label="Центр проектной деятельности">
+    <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+            <img class="logo-top" src="{% static 'applications/images/logo-top.svg' %}" alt="">
+            <img class="logo-down" src="{% static 'applications/images/logo-down.svg' %}" alt="">
+            <img class="logo-bottom" src="{% static 'applications/images/logo-bottom.svg' %}" alt="">
+            <img class="logo-up" src="{% static 'applications/images/logo-up.svg' %}" alt="">
+        </div>
+        <div class="brand-name">
+            <strong>ЦЕНТР<br>ПРОЕКТНОЙ<br>ДЕЯТЕЛЬНОСТИ</strong>
+            <small>Московский Политех</small>
+        </div>
+    </div>
+    <ul class="sidebar-items">
+        {% for label, icon in sidebar_items %}
+            <li {% if not icon %}class="current" aria-current="page"{% endif %}>
+                {% if icon %}
+                    <img src="{% static 'applications/images/' %}{{ icon }}.svg" alt="">
+                {% else %}
+                    <span class="showcase-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                {% endif %}
+                <span>{{ label }}</span>
+            </li>
+        {% endfor %}
+    </ul>
+    <div class="account">
+        <img src="{% static 'applications/images/account.svg' %}" alt="">
+        Личный кабинет <span aria-hidden="true">›</span>
+    </div>
+</aside>
