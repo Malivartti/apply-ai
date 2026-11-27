@@ -133,7 +133,7 @@ class SubmissionTests(TestCase):
         self.review(self.fields)
         key = uuid4()
 
-        def model_completion(messages):
+        def model_completion(messages, *, response_format):
             replay = self.match(key=key)
             self.assertEqual(replay.status_code, 202)
             changed = {**self.fields, "title": "Другой проект"}

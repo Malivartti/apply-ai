@@ -13,12 +13,17 @@ class ChatCompletionsClient:
     model: str
     api_key: str = field(repr=False)
 
-    def complete(self, messages: Sequence[Message]) -> ChatReply:
+    def complete(
+        self, messages: Sequence[Message], *, response_format: dict | None = None
+    ) -> ChatReply:
+        payload = {"model": self.model, "messages": list(messages)}
+        if response_format is not None:
+            payload["response_format"] = response_format
         try:
             response = httpx.post(
                 f"{self.base_url.rstrip('/')}/chat/completions",
                 headers={"Authorization": f"Bearer {self.api_key}"},
-                json={"model": self.model, "messages": list(messages)},
+                json=payload,
                 timeout=httpx.Timeout(60, connect=5),
             )
         except httpx.RequestError as error:

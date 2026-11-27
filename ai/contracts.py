@@ -21,4 +21,6 @@ class ChatError(Exception):
 
 
 class ChatClient(Protocol):
-    def complete(self, messages: Sequence[Message]) -> ChatReply: ...
+    def complete(
+        self, messages: Sequence[Message], *, response_format: dict | None = None
+    ) -> ChatReply: ...

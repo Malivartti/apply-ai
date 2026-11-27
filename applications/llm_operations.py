@@ -24,7 +24,9 @@ def complete_call(call, client, validate_content, invalid_response_message):
     raw = None
     error = ""
     try:
-        reply = client.complete(call.request["messages"])
+        reply = client.complete(
+            call.request["messages"], response_format=call.request.get("response_format")
+        )
         raw = reply.raw_response
         validate_content(reply.content)
     except ChatError as failure:

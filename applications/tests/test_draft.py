@@ -7,6 +7,7 @@ from django.test import Client, TestCase
 
 from ai.contracts import ChatError, ChatReply
 from applications.models import Application
+from applications.review_schema import REVIEW_RESPONSE_FORMAT
 
 
 FIELD_LIMITS = {
@@ -99,10 +100,12 @@ class DraftAndReviewTests(TestCase):
         self.assertEqual(response.status_code, 200, response.content)
         self.assertEqual(response.json()["used_checks"], 1)
         self.complete.assert_called_once()
+        self.assertEqual(self.complete.call_args.kwargs["response_format"], REVIEW_RESPONSE_FORMAT)
         _, user_message = self.complete.call_args.args[0]
         payload = user_message["content"].removeprefix("<application_data>").removesuffix("</application_data>")
         self.assertEqual(json.loads(payload), {"fields": fields})
         application = Application.objects.get()
+        self.assertEqual(application.llm_calls.get().request["response_format"], REVIEW_RESPONSE_FORMAT)
         self.assertEqual(self.client.get("/api/draft/").json()["application"], {
             "id": application.pk, "status": "draft", "fields": fields,
         })
@@ -190,7 +193,7 @@ class DraftAndReviewTests(TestCase):
         second_tab.cookies.update(self.client.cookies)
         replay_states = []
 
-        def complete_while_other_tab_retries(messages):
+        def complete_while_other_tab_retries(messages, *, response_format):
             replay = self.review(fields, key, second_tab)
             self.assertEqual(replay.status_code, 202, replay.content)
             replay_states.append(replay.json())

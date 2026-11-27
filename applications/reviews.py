@@ -10,6 +10,7 @@ from .models import Application
 from .prompts import PromptTexts
 from .review_content import parse_review, review_messages, saved_review
 from .review_models import ReviewCall
+from .review_schema import REVIEW_RESPONSE_FORMAT
 
 
 REVIEW_LIMIT = 3
@@ -96,7 +97,11 @@ def run_review(session_key, fields, operation_key=None):
             model=model,
             provider=provider,
             application_fields=fields,
-            request={"model": model, "messages": messages},
+            request={
+                "model": model,
+                "messages": messages,
+                "response_format": REVIEW_RESPONSE_FORMAT,
+            },
         )
     complete_call(call, client, parse_review, "ИИ-сервис вернул некорректный формат рекомендаций.")
     return call_state(call), OPERATION_HTTP_STATUS[call.status]

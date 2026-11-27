@@ -2,16 +2,7 @@ import json
 from ai.responses import response_content
 
 from .models import APPLICATION_FIELDS
-
-
-OUTPUT_FORMAT = """
-Верни только JSON с ключом fields. В fields должны быть все шесть полей заявки
-по именам. Каждое содержит status (needs_work при наличии blocking, иначе ok)
-и массив issues. В каждом замечании укажи строковые поля criterion, severity,
-comment, hint, related_field. severity принимает blocking или advice.
-Когда связанного поля нет, передай related_field пустой строкой.
-"""
-ISSUE_KEYS = {"criterion", "severity", "comment", "hint", "related_field"}
+from .review_schema import ISSUE_SCHEMA, ISSUE_SEVERITIES, MAX_ISSUES_PER_FIELD, RELATED_FIELDS
 
 
 def review_messages(prompt, fields, previous):
@@ -21,19 +12,19 @@ def review_messages(prompt, fields, previous):
         data["changed_fields"] = [name for name in fields if fields[name] != previous.application_fields[name]]
     encoded = json.dumps(data, ensure_ascii=False).replace("<", r"\u003c").replace(">", r"\u003e")
     return [
-        {"role": "system", "content": prompt + "\n" + OUTPUT_FORMAT.strip()},
+        {"role": "system", "content": prompt},
         {"role": "user", "content": f"<application_data>\n{encoded}\n</application_data>"},
     ]
 
 
 def validate_issue(issue):
-    if not isinstance(issue, dict) or issue.keys() != ISSUE_KEYS:
+    if not isinstance(issue, dict) or issue.keys() != ISSUE_SCHEMA["properties"].keys():
         raise ValueError("Некорректные поля замечания.")
     if any(not isinstance(value, str) for value in issue.values()):
         raise ValueError("Некорректный тип значения в замечании.")
     if any(not issue[name].strip() for name in ("criterion", "comment", "hint")):
         raise ValueError("Замечание не содержит критерия, пояснения или подсказки.")
-    if issue["severity"] not in ("blocking", "advice") or issue["related_field"] not in ("", *APPLICATION_FIELDS):
+    if issue["severity"] not in ISSUE_SEVERITIES or issue["related_field"] not in RELATED_FIELDS:
         raise ValueError("Некорректный тип замечания или связанное поле.")
 
 
@@ -48,7 +39,7 @@ def parse_review(content):
         if not isinstance(entry, dict) or entry.keys() != {"status", "issues"}:
             raise ValueError("Некорректное описание поля.")
         issues = entry["issues"]
-        if not isinstance(issues, list) or len(issues) > 5:
+        if not isinstance(issues, list) or len(issues) > MAX_ISSUES_PER_FIELD:
             raise ValueError("Некорректный список замечаний.")
         for issue in issues:
             validate_issue(issue)
